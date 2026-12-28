@@ -410,6 +410,16 @@ class Game {
       if (item.collected && item.type !== 'note') continue;
       ctx.save();
       ctx.translate(item.x, item.y);
+      if (item.type === 'doll_part') {
+        const pulse = 13 + Math.sin(time * 0.006 + item.x) * 3;
+        ctx.strokeStyle = 'rgba(240, 207, 101, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(240, 207, 101, 0.18)';
+        ctx.fill();
+      }
       ctx.fillStyle = item.color;
       if (item.id === 'doll_head') {
         // Porcelain Doll Head with eyes and crack
@@ -512,14 +522,15 @@ class Game {
       lctx.fill();
     }
 
-    // Subtle glint on uncollected important items so they remain discoverable
+    // Bright highlight glint on uncollected doll parts & items
     for (const item of this.items) {
       if (item.collected) continue;
       const ix = item.x - this.camera.x;
       const iy = item.y - this.camera.y;
-      const ir = 26 + Math.sin(time * 0.005 + item.x) * 4;
+      const isPart = item.type === 'doll_part';
+      const ir = (isPart ? 46 : 26) + Math.sin(time * 0.005 + item.x) * 4;
       const iGrad = lctx.createRadialGradient(ix, iy, 2, ix, iy, ir);
-      iGrad.addColorStop(0, 'rgba(0,0,0,0.45)');
+      iGrad.addColorStop(0, isPart ? 'rgba(0,0,0,0.9)' : 'rgba(0,0,0,0.45)');
       iGrad.addColorStop(1, 'rgba(0,0,0,0)');
       lctx.fillStyle = iGrad;
       lctx.beginPath();
