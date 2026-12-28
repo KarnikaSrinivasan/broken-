@@ -37,6 +37,7 @@ class Game {
     this.requiredParts = 3;
     this.unlockedLevel = parseInt(localStorage.getItem('broken_doll_unlocked_level') || '1', 10);
     this.elapsedTime = 0;
+    this.timeLeft = levelIndex === 2 ? 180 : 0;
     this.notesRead = 0;
     this.lastFrame = 0;
     this.nearbyTarget = null;
@@ -53,6 +54,7 @@ class Game {
       staminaBar: document.getElementById('stamina-bar'),
       objectiveText: document.getElementById('objective-text'),
       levelCounterBanner: document.getElementById('level-counter-banner'),
+      levelTimer: document.getElementById('level-timer'),
       collectionToast: document.getElementById('collection-toast'),
       inventorySlots: document.getElementById('inventory-slots'),
       noteModal: document.getElementById('note-modal'),
@@ -183,6 +185,7 @@ class Game {
       this.items = createWorldItems();
     }
     this.elapsedTime = 0;
+    this.timeLeft = levelIndex === 2 ? 180 : 0;
     this.notesRead = 0;
     this.nearbyTarget = null;
     this.objective = `Find the ${this.requiredParts} missing doll parts (0/${this.requiredParts}) to escape.`;
@@ -319,6 +322,13 @@ class Game {
     if (this.state !== GAME_STATES.PLAYING) return;
 
     this.elapsedTime += dt;
+    if (this.currentLevel === 2) {
+      this.timeLeft = Math.max(0, this.timeLeft - dt);
+      if (this.timeLeft <= 0) {
+        this.showGameOver();
+        return;
+      }
+    }
 
     // Aim player toward mouse in world space
     const worldMouseX = this.mouse.x + this.camera.x;
@@ -348,6 +358,16 @@ class Game {
     this.ui.batteryBar.style.width = `${(this.player.battery / this.player.maxBattery) * 100}%`;
     this.ui.staminaBar.style.width = `${(this.player.stamina / this.player.maxStamina) * 100}%`;
     this.ui.objectiveText.textContent = `Objective: ${this.objective}`;
+    if (this.ui.levelTimer) {
+      if (this.currentLevel === 2) {
+        const mins = Math.floor(this.timeLeft / 60).toString().padStart(2, '0');
+        const secs = Math.floor(this.timeLeft % 60).toString().padStart(2, '0');
+        this.ui.levelTimer.textContent = `TIME: ${mins}:${secs}`;
+        this.ui.levelTimer.classList.remove('hidden');
+      } else {
+        this.ui.levelTimer.classList.add('hidden');
+      }
+    }
     if (this.ui.levelCounterBanner) {
       const totalParts = this.requiredParts;
       const collectedParts = this.player.inventory.length;
