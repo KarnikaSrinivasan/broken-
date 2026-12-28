@@ -467,7 +467,7 @@ class Game {
 
     lctx.globalCompositeOperation = 'source-over';
     lctx.clearRect(0, 0, w, h);
-    lctx.fillStyle = 'rgba(4, 3, 8, 0.95)';
+    lctx.fillStyle = 'rgba(4, 3, 8, 0.62)';
     lctx.fillRect(0, 0, w, h);
 
     lctx.globalCompositeOperation = 'destination-out';
@@ -475,17 +475,17 @@ class Game {
     const px = this.player.x - this.camera.x;
     const py = this.player.y - this.camera.y;
 
-    const aura = lctx.createRadialGradient(px, py, 8, px, py, 68);
-    aura.addColorStop(0, 'rgba(0,0,0,0.85)');
+    const aura = lctx.createRadialGradient(px, py, 16, px, py, 135);
+    aura.addColorStop(0, 'rgba(0,0,0,0.95)');
     aura.addColorStop(1, 'rgba(0,0,0,0)');
     lctx.fillStyle = aura;
     lctx.beginPath();
-    lctx.arc(px, py, 68, 0, Math.PI * 2);
+    lctx.arc(px, py, 135, 0, Math.PI * 2);
     lctx.fill();
 
     if (this.player.flashlightOn && this.player.battery > 0) {
-      const coneLen = 290;
-      const spread = 0.44;
+      const coneLen = 360;
+      const spread = 0.55;
       const grad = lctx.createRadialGradient(px, py, 10, px, py, coneLen);
       grad.addColorStop(0, 'rgba(0,0,0,0.98)');
       grad.addColorStop(0.65, 'rgba(0,0,0,0.75)');
