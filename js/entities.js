@@ -264,7 +264,7 @@ function createWorldItems() {
       id: 'doll_hand',
       type: 'doll_part',
       name: 'Doll Hand',
-      x: 3.5 * TILE_SIZE,
+      x: 5.5 * TILE_SIZE,
       y: 2.5 * TILE_SIZE,
       collected: false,
       color: '#d9c7b8'
