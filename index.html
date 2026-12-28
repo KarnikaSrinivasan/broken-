@@ -78,18 +78,29 @@
         <p class="tagline">She remembers every step you take in the dark.</p>
         <div class="menu-buttons">
           <button id="btn-start" class="horror-btn primary">Enter the Manor</button>
-          <button id="btn-controls" class="horror-btn">Controls</button>
+          <button id="btn-controls" class="horror-btn">Instructions</button>
           <button id="btn-audio-title" class="horror-btn">Sound: ON</button>
         </div>
-        <div id="controls-panel" class="controls-panel hidden">
+      </div>
+    </div>
+
+    <!-- Instructions Screen -->
+    <div id="instructions-screen" class="overlay-screen hidden">
+      <div class="modal-card menu-card">
+        <h2 class="screen-heading">INSTRUCTIONS</h2>
+        <p class="screen-desc">Explore Blackwood Manor, find the keys to unlock the Front Exit, and avoid the Broken Doll.</p>
+        <div class="controls-panel">
           <div class="controls-grid">
             <div><span class="key-badge">W A S D</span> / <span class="key-badge">Arrows</span></div><div>Move</div>
             <div><span class="key-badge">Mouse</span></div><div>Aim Flashlight</div>
             <div><span class="key-badge">F</span></div><div>Toggle Flashlight</div>
             <div><span class="key-badge">Shift</span></div><div>Sprint</div>
             <div><span class="key-badge">E</span></div><div>Interact / Read Notes</div>
-            <div><span class="key-badge">Esc</span></div><div>Pause</div>
+            <div><span class="key-badge">Esc</span></div><div>Pause / Back</div>
           </div>
+        </div>
+        <div class="menu-buttons" style="margin-top: 20px;">
+          <button id="btn-instructions-back" class="horror-btn primary">Back</button>
         </div>
       </div>
     </div>

@@ -10,20 +10,22 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('keydown', e => {
     game.keys[e.code] = true;
 
-    if (e.code === 'KeyF' && game.state === 'playing' && game.player) {
+    if (e.code === 'KeyF' && game.state === GAME_STATES.PLAYING && game.player) {
       if (game.player.battery > 0) {
         game.player.flashlightOn = !game.player.flashlightOn;
         sound.playFlashlightClick();
       }
     } else if (e.code === 'KeyE') {
       game.handleInteract();
-    } else if (e.code === 'Space' && game.state === 'note') {
+    } else if (e.code === 'Space' && game.state === GAME_STATES.NOTE) {
       game.closeNote();
     } else if (e.code === 'Escape') {
-      if (game.state === 'note') {
+      if (game.state === GAME_STATES.NOTE) {
         game.closeNote();
+      } else if (game.state === GAME_STATES.INSTRUCTIONS) {
+        game.showStartScreen();
       } else {
-        game.togglePause();
+        game.showPauseMenu();
       }
     }
   });
@@ -50,22 +52,22 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 
   document.getElementById('btn-start').addEventListener('click', () => game.startNewGame());
-  document.getElementById('btn-controls').addEventListener('click', () => {
-    document.getElementById('controls-panel').classList.toggle('hidden');
-  });
+  document.getElementById('btn-controls').addEventListener('click', () => game.showInstructions());
+  document.getElementById('btn-instructions-back').addEventListener('click', () => game.showStartScreen());
+
   btnAudioTitle.addEventListener('click', () => syncAudioButtons(sound.toggle()));
   btnAudioHud.addEventListener('click', () => syncAudioButtons(sound.toggle()));
 
-  document.getElementById('btn-pause').addEventListener('click', () => game.togglePause());
-  document.getElementById('btn-resume').addEventListener('click', () => game.togglePause());
+  document.getElementById('btn-pause').addEventListener('click', () => game.showPauseMenu());
+  document.getElementById('btn-resume').addEventListener('click', () => game.showPauseMenu());
   document.getElementById('btn-restart-pause').addEventListener('click', () => game.startNewGame());
-  document.getElementById('btn-quit').addEventListener('click', () => game.showMainMenu());
+  document.getElementById('btn-quit').addEventListener('click', () => game.showStartScreen());
 
   document.getElementById('btn-retry').addEventListener('click', () => game.startNewGame());
-  document.getElementById('btn-gameover-menu').addEventListener('click', () => game.showMainMenu());
+  document.getElementById('btn-gameover-menu').addEventListener('click', () => game.showStartScreen());
 
   document.getElementById('btn-play-again').addEventListener('click', () => game.startNewGame());
-  document.getElementById('btn-victory-menu').addEventListener('click', () => game.showMainMenu());
+  document.getElementById('btn-victory-menu').addEventListener('click', () => game.showStartScreen());
   document.getElementById('btn-close-note').addEventListener('click', () => game.closeNote());
 
   // Start render loop

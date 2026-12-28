@@ -1,6 +1,17 @@
 /**
- * Core Game Loop, Lighting, Camera, and State Management for BROKEN DOLL.
+ * Core Game Engine for BROKEN DOLL.
+ * Separated into: State/Menus, Level Management, Collision Detection, and Gameplay.
  */
+const GAME_STATES = Object.freeze({
+  START: 'title',
+  INSTRUCTIONS: 'instructions',
+  PLAYING: 'playing',
+  PAUSED: 'paused',
+  NOTE: 'note',
+  GAMEOVER: 'gameover',
+  VICTORY: 'victory'
+});
+
 class Game {
   constructor(canvas, sound) {
     this.canvas = canvas;
@@ -20,7 +31,8 @@ class Game {
     this.mouse = { x: canvas.width / 2, y: canvas.height / 2 };
     this.camera = { x: 0, y: 0 };
 
-    this.state = 'title'; // 'title' | 'playing' | 'paused' | 'note' | 'gameover' | 'victory'
+    this.state = GAME_STATES.START;
+    this.currentLevel = 1;
     this.elapsedTime = 0;
     this.notesRead = 0;
     this.lastFrame = 0;
@@ -43,6 +55,7 @@ class Game {
       noteTitle: document.getElementById('note-title'),
       noteBody: document.getElementById('note-body'),
       titleScreen: document.getElementById('title-screen'),
+      instructionsScreen: document.getElementById('instructions-screen'),
       pauseScreen: document.getElementById('pause-screen'),
       gameoverScreen: document.getElementById('gameover-screen'),
       victoryScreen: document.getElementById('victory-screen'),
@@ -50,70 +63,152 @@ class Game {
     };
   }
 
-  startNewGame() {
-    this.sound.init();
-    this.sound.startAmbient();
-
-    this.map.reset();
-    this.player = new Player(13.5 * TILE_SIZE, 18.2 * TILE_SIZE);
-    this.doll = new BrokenDoll(14 * TILE_SIZE, 8.5 * TILE_SIZE);
-    this.items = createWorldItems();
-    this.elapsedTime = 0;
-    this.notesRead = 0;
-    this.objective = 'Search the Dining Room (left) for the Rusty Key.';
-
-    this.hideAllScreens();
-    this.ui.hud.classList.remove('hidden');
-    this.state = 'playing';
-    this.updateHUD();
-  }
-
+  // ==========================================
+  // MENU & STATE MANAGEMENT
+  // ==========================================
   hideAllScreens() {
     this.ui.titleScreen.classList.add('hidden');
+    this.ui.instructionsScreen.classList.add('hidden');
     this.ui.pauseScreen.classList.add('hidden');
     this.ui.gameoverScreen.classList.add('hidden');
     this.ui.victoryScreen.classList.add('hidden');
     this.ui.noteModal.classList.add('hidden');
   }
 
-  togglePause() {
-    if (this.state === 'playing') {
-      this.state = 'paused';
-      this.ui.pauseScreen.classList.remove('hidden');
-    } else if (this.state === 'paused') {
-      this.state = 'playing';
-      this.ui.pauseScreen.classList.add('hidden');
-    }
-  }
-
-  showMainMenu() {
-    this.state = 'title';
+  showStartScreen() {
+    this.state = GAME_STATES.START;
     this.sound.stopAmbient();
     this.hideAllScreens();
     this.ui.hud.classList.add('hidden');
     this.ui.titleScreen.classList.remove('hidden');
   }
 
+  showInstructions() {
+    this.state = GAME_STATES.INSTRUCTIONS;
+    this.hideAllScreens();
+    this.ui.instructionsScreen.classList.remove('hidden');
+  }
+
+  showPauseMenu() {
+    if (this.state === GAME_STATES.PLAYING) {
+      this.state = GAME_STATES.PAUSED;
+      this.ui.pauseScreen.classList.remove('hidden');
+    } else if (this.state === GAME_STATES.PAUSED) {
+      this.state = GAME_STATES.PLAYING;
+      this.ui.pauseScreen.classList.add('hidden');
+    }
+  }
+
+  showGameOver() {
+    this.state = GAME_STATES.GAMEOVER;
+    this.sound.playJumpscare();
+    this.ui.hud.classList.add('hidden');
+    this.ui.gameoverScreen.classList.remove('hidden');
+  }
+
+  showVictory() {
+    this.state = GAME_STATES.VICTORY;
+    this.sound.playVictory();
+    this.ui.hud.classList.add('hidden');
+    const mins = Math.floor(this.elapsedTime / 60);
+    const secs = Math.floor(this.elapsedTime % 60).toString().padStart(2, '0');
+    this.ui.victoryStats.innerHTML = `Time Survived: ${mins}:${secs}<br>Notes Discovered: ${this.notesRead} / 3`;
+    this.ui.victoryScreen.classList.remove('hidden');
+  }
+
   openNote(title, body) {
-    this.state = 'note';
+    this.state = GAME_STATES.NOTE;
     this.ui.noteTitle.textContent = title;
     this.ui.noteBody.textContent = body;
     this.ui.noteModal.classList.remove('hidden');
   }
 
   closeNote() {
-    if (this.state === 'note') {
+    if (this.state === GAME_STATES.NOTE) {
       this.ui.noteModal.classList.add('hidden');
-      this.state = 'playing';
+      this.state = GAME_STATES.PLAYING;
     }
   }
 
+  // ==========================================
+  // LEVEL MANAGEMENT
+  // ==========================================
+  loadLevel(levelIndex = 1) {
+    this.currentLevel = levelIndex;
+    this.map.reset();
+    this.player = new Player(13.5 * TILE_SIZE, 18.2 * TILE_SIZE);
+    this.doll = new BrokenDoll(14 * TILE_SIZE, 8.5 * TILE_SIZE);
+    this.items = createWorldItems();
+    this.elapsedTime = 0;
+    this.notesRead = 0;
+    this.nearbyTarget = null;
+    this.objective = 'Search the Dining Room (left) for the Rusty Key.';
+  }
+
+  startNewGame() {
+    this.sound.init();
+    this.sound.startAmbient();
+    this.loadLevel(1);
+    this.hideAllScreens();
+    this.ui.hud.classList.remove('hidden');
+    this.state = GAME_STATES.PLAYING;
+    this.updateHUD();
+  }
+
+  // ==========================================
+  // COLLISION DETECTION
+  // ==========================================
+  checkCollisions() {
+    const dollDist = Math.hypot(this.player.x - this.doll.x, this.player.y - this.doll.y);
+
+    // Heartbeat proximity audio
+    if (dollDist < 280) {
+      this.sound.playHeartbeat(Math.min(1, dollDist / 280));
+    }
+
+    // Player vs Broken Doll
+    if (dollDist < this.player.radius + this.doll.radius + 2 && this.player.invulnTimer <= 0) {
+      this.player.health = Math.max(0, this.player.health - 34);
+      this.player.invulnTimer = 1.4;
+      this.sound.playHurt();
+      if (this.player.health <= 0) {
+        this.showGameOver();
+        return;
+      }
+    }
+
+    // Player vs Interactable Items & Doors
+    this.nearbyTarget = null;
+    for (const item of this.items) {
+      if (item.collected && item.type !== 'note') continue;
+      if (Math.hypot(item.x - this.player.x, item.y - this.player.y) < 38) {
+        this.nearbyTarget = { kind: 'item', ref: item };
+        break;
+      }
+    }
+
+    if (!this.nearbyTarget) {
+      for (const door of this.map.doors) {
+        if (door.unlocked) continue;
+        const dx = (door.col + 0.5) * TILE_SIZE - this.player.x;
+        const dy = (door.row + 0.5) * TILE_SIZE - this.player.y;
+        if (Math.hypot(dx, dy) < 48) {
+          this.nearbyTarget = { kind: 'door', ref: door };
+          break;
+        }
+      }
+    }
+  }
+
+  // ==========================================
+  // GAMEPLAY & INTERACTION
+  // ==========================================
   handleInteract() {
-    if (this.state === 'note') {
+    if (this.state === GAME_STATES.NOTE) {
       this.closeNote();
       return;
     }
-    if (this.state !== 'playing' || !this.nearbyTarget) return;
+    if (this.state !== GAME_STATES.PLAYING || !this.nearbyTarget) return;
 
     const target = this.nearbyTarget;
     if (target.kind === 'item') {
@@ -141,7 +236,7 @@ class Game {
         door.unlocked = true;
         this.sound.playUnlock();
         if (door.isExit) {
-          this.triggerVictory();
+          this.showVictory();
         } else if (door.id === 'study_door') {
           this.objective = 'Find the Silver Key inside the Study.';
         } else if (door.id === 'nursery_door') {
@@ -165,25 +260,8 @@ class Game {
     }
   }
 
-  triggerGameOver() {
-    this.state = 'gameover';
-    this.sound.playJumpscare();
-    this.ui.hud.classList.add('hidden');
-    this.ui.gameoverScreen.classList.remove('hidden');
-  }
-
-  triggerVictory() {
-    this.state = 'victory';
-    this.sound.playVictory();
-    this.ui.hud.classList.add('hidden');
-    const mins = Math.floor(this.elapsedTime / 60);
-    const secs = Math.floor(this.elapsedTime % 60).toString().padStart(2, '0');
-    this.ui.victoryStats.innerHTML = `Time Survived: ${mins}:${secs}<br>Notes Discovered: ${this.notesRead} / 3`;
-    this.ui.victoryScreen.classList.remove('hidden');
-  }
-
-  update(dt, time) {
-    if (this.state !== 'playing') return;
+  updateGameplay(dt) {
+    if (this.state !== GAME_STATES.PLAYING) return;
 
     this.elapsedTime += dt;
 
@@ -193,49 +271,14 @@ class Game {
     this.player.angle = Math.atan2(worldMouseY - this.player.y, worldMouseX - this.player.x);
 
     this.player.update(dt, this.keys, this.map, this.sound);
-    const dollDist = this.doll.update(dt, this.player, this.map);
+    this.doll.update(dt, this.player, this.map);
 
-    // Heartbeat when Doll is close
-    if (dollDist < 280) {
-      this.sound.playHeartbeat(Math.min(1, dollDist / 280));
-    }
-
-    // Collision with Broken Doll
-    if (dollDist < this.player.radius + this.doll.radius + 2 && this.player.invulnTimer <= 0) {
-      this.player.health = Math.max(0, this.player.health - 34);
-      this.player.invulnTimer = 1.4;
-      this.sound.playHurt();
-      if (this.player.health <= 0) {
-        this.triggerGameOver();
-        return;
-      }
-    }
+    this.checkCollisions();
+    if (this.state !== GAME_STATES.PLAYING) return;
 
     // Camera follow
     this.camera.x = Math.max(0, Math.min(this.map.width - this.canvas.width, this.player.x - this.canvas.width / 2));
     this.camera.y = Math.max(0, Math.min(this.map.height - this.canvas.height, this.player.y - this.canvas.height / 2));
-
-    // Find nearby interactable
-    this.nearbyTarget = null;
-    for (const item of this.items) {
-      if (item.collected && item.type !== 'note') continue;
-      if (Math.hypot(item.x - this.player.x, item.y - this.player.y) < 38) {
-        this.nearbyTarget = { kind: 'item', ref: item };
-        break;
-      }
-    }
-
-    if (!this.nearbyTarget) {
-      for (const door of this.map.doors) {
-        if (door.unlocked) continue;
-        const dx = (door.col + 0.5) * TILE_SIZE - this.player.x;
-        const dy = (door.row + 0.5) * TILE_SIZE - this.player.y;
-        if (Math.hypot(dx, dy) < 48) {
-          this.nearbyTarget = { kind: 'door', ref: door };
-          break;
-        }
-      }
-    }
 
     this.updateHUD();
   }
@@ -262,7 +305,7 @@ class Game {
     }
   }
 
-  render(time) {
+  renderGameplay(time) {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
@@ -273,7 +316,6 @@ class Game {
 
     this.map.render(ctx, time);
 
-    // Render world items
     for (const item of this.items) {
       if (item.collected && item.type !== 'note') continue;
       ctx.save();
@@ -289,7 +331,6 @@ class Game {
         ctx.fillStyle = '#333';
         ctx.fillRect(-3, -9, 6, 2);
       } else {
-        // Note
         ctx.fillRect(-6, -8, 12, 16);
         ctx.strokeStyle = '#5c4d3c';
         ctx.strokeRect(-6, -8, 12, 16);
@@ -302,7 +343,6 @@ class Game {
 
     ctx.restore();
 
-    // Darkness & Flashlight Layer
     this.renderLighting(time);
   }
 
@@ -321,7 +361,6 @@ class Game {
     const px = this.player.x - this.camera.x;
     const py = this.player.y - this.camera.y;
 
-    // Subtle personal aura
     const aura = lctx.createRadialGradient(px, py, 8, px, py, 68);
     aura.addColorStop(0, 'rgba(0,0,0,0.85)');
     aura.addColorStop(1, 'rgba(0,0,0,0)');
@@ -330,7 +369,6 @@ class Game {
     lctx.arc(px, py, 68, 0, Math.PI * 2);
     lctx.fill();
 
-    // Flashlight cone
     if (this.player.flashlightOn && this.player.battery > 0) {
       const coneLen = 290;
       const spread = 0.44;
@@ -347,7 +385,6 @@ class Game {
       lctx.fill();
     }
 
-    // Candle glows
     for (const candle of this.map.candles) {
       const cx = candle.x - this.camera.x;
       const cy = candle.y - this.camera.y;
@@ -368,8 +405,8 @@ class Game {
     const dt = Math.min(0.05, (timestamp - this.lastFrame) / 1000 || 0);
     this.lastFrame = timestamp;
 
-    this.update(dt, timestamp);
-    this.render(timestamp);
+    this.updateGameplay(dt);
+    this.renderGameplay(timestamp);
 
     requestAnimationFrame(t => this.loop(t));
   }
