@@ -55,10 +55,6 @@
           <div class="inv-slot empty">Empty</div>
         </div>
       </div>
-
-      <div id="interact-prompt" class="interact-prompt hidden">
-        Press <span class="key-badge">E</span> to interact
-      </div>
     </div>
 
     <!-- Dialogue / Lore Note Modal -->
@@ -66,7 +62,7 @@
       <div class="modal-card note-card">
         <div id="note-title" class="note-title">Torn Page</div>
         <p id="note-body" class="note-body"></p>
-        <button id="btn-close-note" class="horror-btn small">Close [E / Space]</button>
+        <button id="btn-close-note" class="horror-btn small">Close [Space / Esc]</button>
       </div>
     </div>
 
@@ -125,15 +121,18 @@
     <div id="instructions-screen" class="overlay-screen hidden">
       <div class="modal-card menu-card">
         <h2 class="screen-heading">INSTRUCTIONS</h2>
-        <p class="screen-desc">Explore Blackwood Manor, find the keys to unlock the Front Exit, and avoid the Broken Doll.</p>
+        <p class="screen-desc">Explore Blackwood Manor, automatically collect keys and doll parts to unlock the Front Exit, and avoid the Broken Doll.</p>
         <div class="controls-panel">
           <div class="controls-grid">
-            <div><span class="key-badge">W A S D</span> / <span class="key-badge">Arrows</span></div><div>Move</div>
+            <div><span class="key-badge">W / ↑</span></div><div>Move Up</div>
+            <div><span class="key-badge">S / ↓</span></div><div>Move Down</div>
+            <div><span class="key-badge">A / ←</span></div><div>Move Left</div>
+            <div><span class="key-badge">D / →</span></div><div>Move Right</div>
             <div><span class="key-badge">Mouse</span></div><div>Aim Flashlight</div>
             <div><span class="key-badge">F</span></div><div>Toggle Flashlight</div>
             <div><span class="key-badge">Shift</span></div><div>Sprint</div>
-            <div><span class="key-badge">E</span></div><div>Interact / Read Notes</div>
-            <div><span class="key-badge">Esc</span></div><div>Pause / Back</div>
+            <div><span class="key-badge">P</span></div><div>Pause</div>
+            <div><span class="key-badge">R</span></div><div>Restart</div>
           </div>
         </div>
         <div class="menu-buttons" style="margin-top: 20px;">

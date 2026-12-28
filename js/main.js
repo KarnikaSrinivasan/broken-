@@ -15,8 +15,10 @@ window.addEventListener('DOMContentLoaded', () => {
         game.player.flashlightOn = !game.player.flashlightOn;
         sound.playFlashlightClick();
       }
-    } else if (e.code === 'KeyE') {
-      game.handleInteract();
+    } else if (e.code === 'KeyP') {
+      game.showPauseMenu();
+    } else if (e.code === 'KeyR' && (game.state === GAME_STATES.PLAYING || game.state === GAME_STATES.PAUSED)) {
+      game.startNewGame(game.currentLevel);
     } else if (e.code === 'Space' && game.state === GAME_STATES.NOTE) {
       game.closeNote();
     } else if (e.code === 'Escape') {

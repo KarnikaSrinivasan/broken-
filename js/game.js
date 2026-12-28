@@ -52,7 +52,6 @@ class Game {
       staminaBar: document.getElementById('stamina-bar'),
       objectiveText: document.getElementById('objective-text'),
       inventorySlots: document.getElementById('inventory-slots'),
-      interactPrompt: document.getElementById('interact-prompt'),
       noteModal: document.getElementById('note-modal'),
       noteTitle: document.getElementById('note-title'),
       noteBody: document.getElementById('note-body'),
@@ -202,26 +201,49 @@ class Game {
       }
     }
 
-    // Player vs Interactable Items & Doors
-    this.nearbyTarget = null;
+    // Player vs Interactable Items (automatic collection)
     for (const item of this.items) {
-      if (item.collected && item.type !== 'note') continue;
-      if (Math.hypot(item.x - this.player.x, item.y - this.player.y) < 38) {
-        this.nearbyTarget = { kind: 'item', ref: item };
-        break;
+      if (item.collected) continue;
+      if (Math.hypot(item.x - this.player.x, item.y - this.player.y) < 32) {
+        this.collectItem(item);
       }
     }
 
-    if (!this.nearbyTarget) {
-      for (const door of this.map.doors) {
-        if (door.unlocked) continue;
-        const dx = (door.col + 0.5) * TILE_SIZE - this.player.x;
-        const dy = (door.row + 0.5) * TILE_SIZE - this.player.y;
-        if (Math.hypot(dx, dy) < 48) {
-          this.nearbyTarget = { kind: 'door', ref: door };
-          break;
+    // Player vs Locked Doors (automatic unlock when holding required key)
+    for (const door of this.map.doors) {
+      if (door.unlocked) continue;
+      const dx = (door.col + 0.5) * TILE_SIZE - this.player.x;
+      const dy = (door.row + 0.5) * TILE_SIZE - this.player.y;
+      if (Math.hypot(dx, dy) < 42 && this.player.hasItem(door.requiredKey)) {
+        door.unlocked = true;
+        this.sound.playUnlock();
+        if (door.isExit) {
+          this.showVictory();
+          return;
+        } else if (door.id === 'study_door') {
+          this.objective = 'Find the Silver Key inside the Study.';
+        } else if (door.id === 'nursery_door') {
+          this.objective = 'Find the Brass Exit Key inside the Nursery.';
         }
       }
+    }
+  }
+
+  collectItem(item) {
+    if (item.type === 'key') {
+      item.collected = true;
+      this.player.addItem(item);
+      this.sound.playPickup();
+      this.updateObjectiveAfterKey(item.id);
+    } else if (item.type === 'battery') {
+      item.collected = true;
+      this.player.battery = Math.min(this.player.maxBattery, this.player.battery + 45);
+      this.sound.playPickup();
+    } else if (item.type === 'note') {
+      item.collected = true;
+      this.notesRead++;
+      this.sound.playPickup();
+      this.openNote(item.title, item.body);
     }
   }
 
@@ -321,12 +343,6 @@ class Game {
       this.ui.inventorySlots.innerHTML = this.player.inventory
         .map(item => `<div class="inv-slot">${item.name}</div>`)
         .join('');
-    }
-
-    if (this.nearbyTarget) {
-      this.ui.interactPrompt.classList.remove('hidden');
-    } else {
-      this.ui.interactPrompt.classList.add('hidden');
     }
   }
 
