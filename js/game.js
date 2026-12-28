@@ -161,10 +161,21 @@ class Game {
   // ==========================================
   loadLevel(levelIndex = 1) {
     this.currentLevel = levelIndex;
-    this.map.reset();
-    this.player = new Player(13.5 * TILE_SIZE, 18.2 * TILE_SIZE);
-    this.doll = new BrokenDoll(14 * TILE_SIZE, 8.5 * TILE_SIZE);
-    this.items = createWorldItems();
+    this.map.reset(levelIndex);
+    if (levelIndex === 2) {
+      this.player = new Player(17.5 * TILE_SIZE, 22.2 * TILE_SIZE);
+      this.doll = new BrokenDoll(17 * TILE_SIZE, 11 * TILE_SIZE);
+      this.doll.patrolSpeed = 95;
+      this.doll.chaseSpeed = 152;
+      this.items = createWorldItems();
+      this.items[0].x = 4.5 * TILE_SIZE; this.items[0].y = 2.5 * TILE_SIZE;
+      this.items[1].x = 29.5 * TILE_SIZE; this.items[1].y = 2.5 * TILE_SIZE;
+      this.items[2].x = 29.5 * TILE_SIZE; this.items[2].y = 18.5 * TILE_SIZE;
+    } else {
+      this.player = new Player(13.5 * TILE_SIZE, 18.2 * TILE_SIZE);
+      this.doll = new BrokenDoll(14 * TILE_SIZE, 8.5 * TILE_SIZE);
+      this.items = createWorldItems();
+    }
     this.elapsedTime = 0;
     this.notesRead = 0;
     this.nearbyTarget = null;
@@ -308,6 +319,7 @@ class Game {
     const worldMouseY = this.mouse.y + this.camera.y;
     this.player.angle = Math.atan2(worldMouseY - this.player.y, worldMouseX - this.player.x);
 
+    this.map.update(dt);
     this.player.update(dt, this.keys, this.map, this.sound);
     this.doll.update(dt, this.player, this.map);
 
@@ -334,7 +346,7 @@ class Game {
       const totalParts = 3;
       const collectedParts = this.player.inventory.length;
       const remainingParts = Math.max(0, totalParts - collectedParts);
-      const levelName = this.currentLevel === 1 ? 'THE ABANDONED ROOM' : "THE DOLL'S ATTIC";
+      const levelName = this.currentLevel === 1 ? 'THE ABANDONED ROOM' : 'THE HAUNTED MANSION';
       this.ui.levelCounterBanner.textContent =
         `LEVEL ${this.currentLevel}: ${levelName} | PARTS: ${collectedParts}/${totalParts} (${remainingParts} REMAINING)`;
     }

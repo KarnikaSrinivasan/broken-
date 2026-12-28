@@ -33,20 +33,80 @@ const RAW_MAP = [
   "#############E##############"
 ];
 
+const RAW_MAP_2 = [
+  "##################################",
+  "#......#..........#..............#",
+  "#.TT...#..,,,,,,..#..TT....,,,,..#",
+  "#......D..........D........,,,,..#",
+  "#......#..........#..............#",
+  "####..####..####..#####..#########",
+  "#..........#..........#..........#",
+  "#..TT......#..........#......TT..#",
+  "#..........D..........#..........#",
+  "#..........#....TT....#..........#",
+  "#####..#########..#########..#####",
+  "#................#...............#",
+  "#....,,,,,,......#....,,,,,,.....#",
+  "#....,,,,,,...........,,,,,,.....#",
+  "#................#...............#",
+  "####..####..###########..#########",
+  "#..........#..........#..........#",
+  "#..TT......#..........#......TT..#",
+  "#..........#..........#..........#",
+  "#.....................#..........#",
+  "#######..##################..#####",
+  "#.................#..............#",
+  "#.................#..............#",
+  "#################E################"
+];
+
 class GameMap {
   constructor() {
-    this.rows = RAW_MAP.length;
-    this.cols = RAW_MAP[0].length;
-    this.width = this.cols * TILE_SIZE;
-    this.height = this.rows * TILE_SIZE;
     this.grid = [];
     this.doors = [];
     this.candles = [];
-    this.reset();
+    this.decorations = [];
+    this.movingObstacles = [];
+    this.reset(1);
   }
 
-  reset() {
-    this.grid = RAW_MAP.map(row => row.split(''));
+  reset(levelIndex = 1) {
+    const raw = levelIndex === 2 ? RAW_MAP_2 : RAW_MAP;
+    this.rows = raw.length;
+    this.cols = raw[0].length;
+    this.width = this.cols * TILE_SIZE;
+    this.height = this.rows * TILE_SIZE;
+    this.grid = raw.map(row => row.split(''));
+
+    if (levelIndex === 2) {
+      this.doors = [
+        { id: 'l2_d1', col: 7, row: 3, unlocked: false },
+        { id: 'l2_d2', col: 18, row: 3, unlocked: false },
+        { id: 'l2_d3', col: 11, row: 8, unlocked: false },
+        { id: 'exit_door', col: 17, row: 23, unlocked: false, isExit: true }
+      ];
+      this.candles = [
+        { x: 17.5 * TILE_SIZE, y: 22 * TILE_SIZE },
+        { x: 5.5 * TILE_SIZE, y: 13 * TILE_SIZE },
+        { x: 13.5 * TILE_SIZE, y: 3 * TILE_SIZE },
+        { x: 27.5 * TILE_SIZE, y: 7 * TILE_SIZE },
+        { x: 27.5 * TILE_SIZE, y: 18 * TILE_SIZE }
+      ];
+      this.movingObstacles = [
+        { x: 10 * TILE_SIZE, y: 13.5 * TILE_SIZE, minX: 7 * TILE_SIZE, maxX: 15 * TILE_SIZE, vx: 95, r: 16 },
+        { x: 23 * TILE_SIZE, y: 19.5 * TILE_SIZE, minX: 22 * TILE_SIZE, maxX: 31 * TILE_SIZE, vx: -110, r: 16 }
+      ];
+      this.decorations = [
+        { type: 'blood', x: 16.5 * TILE_SIZE, y: 12.5 * TILE_SIZE, r: 15 },
+        { type: 'debris', x: 9.5 * TILE_SIZE, y: 6.5 * TILE_SIZE },
+        { type: 'cobweb', x: 1 * TILE_SIZE, y: 1 * TILE_SIZE },
+        { type: 'wardrobe', x: 1.5 * TILE_SIZE, y: 12 * TILE_SIZE },
+        { type: 'wardrobe', x: 31.5 * TILE_SIZE, y: 17 * TILE_SIZE }
+      ];
+      return;
+    }
+
+    this.movingObstacles = [];
     this.doors = [
       {
         id: 'study_door',
@@ -109,7 +169,25 @@ class GameMap {
     return false;
   }
 
+  update(dt) {
+    for (const obs of this.movingObstacles) {
+      obs.x += obs.vx * dt;
+      if (obs.x <= obs.minX) {
+        obs.x = obs.minX;
+        obs.vx = Math.abs(obs.vx);
+      } else if (obs.x >= obs.maxX) {
+        obs.x = obs.maxX;
+        obs.vx = -Math.abs(obs.vx);
+      }
+    }
+  }
+
   isSolidCircle(x, y, radius) {
+    for (const obs of this.movingObstacles) {
+      if (Math.hypot(x - obs.x, y - obs.y) < radius + obs.r) {
+        return true;
+      }
+    }
     const left = Math.floor((x - radius) / TILE_SIZE);
     const right = Math.floor((x + radius) / TILE_SIZE);
     const top = Math.floor((y - radius) / TILE_SIZE);
@@ -206,6 +284,15 @@ class GameMap {
         ctx.lineWidth = 1.5;
         ctx.strokeRect(dec.x - 14, dec.y - 18, 28, 36);
       }
+    }
+
+    // Moving cursed crates / obstacles (Level 2)
+    for (const obs of this.movingObstacles) {
+      ctx.fillStyle = '#3b1c26';
+      ctx.fillRect(obs.x - obs.r, obs.y - obs.r, obs.r * 2, obs.r * 2);
+      ctx.strokeStyle = '#9e1b24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(obs.x - obs.r, obs.y - obs.r, obs.r * 2, obs.r * 2);
     }
 
     // Flickering candles
