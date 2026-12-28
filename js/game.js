@@ -51,6 +51,7 @@ class Game {
       batteryBar: document.getElementById('battery-bar'),
       staminaBar: document.getElementById('stamina-bar'),
       objectiveText: document.getElementById('objective-text'),
+      levelCounterBanner: document.getElementById('level-counter-banner'),
       collectionToast: document.getElementById('collection-toast'),
       inventorySlots: document.getElementById('inventory-slots'),
       noteModal: document.getElementById('note-modal'),
@@ -269,6 +270,7 @@ class Game {
       this.sound.playPickup();
       this.openNote(item.title, item.body);
     }
+    this.updateHUD();
   }
 
   // ==========================================
@@ -316,6 +318,14 @@ class Game {
     this.ui.batteryBar.style.width = `${(this.player.battery / this.player.maxBattery) * 100}%`;
     this.ui.staminaBar.style.width = `${(this.player.stamina / this.player.maxStamina) * 100}%`;
     this.ui.objectiveText.textContent = `Objective: ${this.objective}`;
+    if (this.ui.levelCounterBanner) {
+      const totalParts = 3;
+      const collectedParts = this.player.inventory.length;
+      const remainingParts = Math.max(0, totalParts - collectedParts);
+      const levelName = this.currentLevel === 1 ? 'THE ABANDONED ROOM' : "THE DOLL'S ATTIC";
+      this.ui.levelCounterBanner.textContent =
+        `LEVEL ${this.currentLevel}: ${levelName} | PARTS: ${collectedParts}/${totalParts} (${remainingParts} REMAINING)`;
+    }
 
     if (this.player.inventory.length === 0) {
       this.ui.inventorySlots.innerHTML = '<div class="inv-slot empty">Empty</div>';

@@ -142,6 +142,18 @@ body {
   gap: 8px;
 }
 
+.level-counter-banner {
+  background: rgba(10, 8, 14, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 5px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-main);
+  text-align: center;
+  white-space: nowrap;
+}
+
 .collection-toast {
   background: rgba(120, 18, 26, 0.88);
   border: 1px solid var(--gold-accent);
