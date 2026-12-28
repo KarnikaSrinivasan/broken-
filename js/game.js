@@ -34,6 +34,7 @@ class Game {
 
     this.state = GAME_STATES.START;
     this.currentLevel = 1;
+    this.requiredParts = 3;
     this.unlockedLevel = parseInt(localStorage.getItem('broken_doll_unlocked_level') || '1', 10);
     this.elapsedTime = 0;
     this.notesRead = 0;
@@ -161,6 +162,7 @@ class Game {
   // ==========================================
   loadLevel(levelIndex = 1) {
     this.currentLevel = levelIndex;
+    this.requiredParts = levelIndex === 2 ? 5 : 3;
     this.map.reset(levelIndex);
     if (levelIndex === 2) {
       this.player = new Player(17.5 * TILE_SIZE, 22.2 * TILE_SIZE);
@@ -171,6 +173,10 @@ class Game {
       this.items[0].x = 4.5 * TILE_SIZE; this.items[0].y = 2.5 * TILE_SIZE;
       this.items[1].x = 29.5 * TILE_SIZE; this.items[1].y = 2.5 * TILE_SIZE;
       this.items[2].x = 29.5 * TILE_SIZE; this.items[2].y = 18.5 * TILE_SIZE;
+      this.items.push(
+        { id: 'doll_eye', type: 'doll_part', name: 'Doll Eye', x: 4.5 * TILE_SIZE, y: 17.5 * TILE_SIZE, collected: false, color: '#9e1b24' },
+        { id: 'doll_torso', type: 'doll_part', name: 'Doll Torso', x: 14.5 * TILE_SIZE, y: 12.5 * TILE_SIZE, collected: false, color: '#d9c7b8' }
+      );
     } else {
       this.player = new Player(13.5 * TILE_SIZE, 18.2 * TILE_SIZE);
       this.doll = new BrokenDoll(14 * TILE_SIZE, 8.5 * TILE_SIZE);
@@ -179,7 +185,7 @@ class Game {
     this.elapsedTime = 0;
     this.notesRead = 0;
     this.nearbyTarget = null;
-    this.objective = 'Find the 3 missing doll parts (0/3) to escape.';
+    this.objective = `Find the ${this.requiredParts} missing doll parts (0/${this.requiredParts}) to escape.`;
   }
 
   startNewGame(levelIndex = 1) {
@@ -235,7 +241,7 @@ class Game {
       const dist = Math.hypot(dx, dy);
       if (dist < 42) {
         if (door.isExit) {
-          if (this.player.inventory.length >= 3) {
+          if (this.player.inventory.length >= this.requiredParts) {
             door.unlocked = true;
             this.sound.playUnlock();
             this.showVictory();
@@ -244,7 +250,7 @@ class Game {
             const now = performance.now();
             if (!this.lastLockedMsg || now - this.lastLockedMsg > 2000) {
               this.lastLockedMsg = now;
-              const remaining = 3 - this.player.inventory.length;
+              const remaining = this.requiredParts - this.player.inventory.length;
               this.sound.playLocked();
               this.showNotification(`EXIT LOCKED! ${remaining} DOLL PART${remaining > 1 ? 'S' : ''} REMAINING`);
             }
@@ -278,10 +284,10 @@ class Game {
       this.sound.playPickup();
       this.showNotification(`${item.name.toUpperCase()} COLLECTED`);
       const count = this.player.inventory.length;
-      if (count >= 3) {
-        this.objective = 'All 3 doll parts found! Escape through the Front Exit!';
+      if (count >= this.requiredParts) {
+        this.objective = `All ${this.requiredParts} doll parts found! Escape through the Front Exit!`;
       } else {
-        this.objective = `Find the 3 missing doll parts (${count}/3) to escape.`;
+        this.objective = `Find the ${this.requiredParts} missing doll parts (${count}/${this.requiredParts}) to escape.`;
       }
     } else if (item.type === 'battery') {
       item.collected = true;
@@ -343,7 +349,7 @@ class Game {
     this.ui.staminaBar.style.width = `${(this.player.stamina / this.player.maxStamina) * 100}%`;
     this.ui.objectiveText.textContent = `Objective: ${this.objective}`;
     if (this.ui.levelCounterBanner) {
-      const totalParts = 3;
+      const totalParts = this.requiredParts;
       const collectedParts = this.player.inventory.length;
       const remainingParts = Math.max(0, totalParts - collectedParts);
       const levelName = this.currentLevel === 1 ? 'THE ABANDONED ROOM' : 'THE HAUNTED MANSION';
