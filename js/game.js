@@ -168,7 +168,7 @@ class Game {
     this.requiredParts = levelIndex === 2 ? 5 : 3;
     this.map.reset(levelIndex);
     if (levelIndex === 2) {
-      this.player = new Player(17.5 * TILE_SIZE, 22.2 * TILE_SIZE);
+      this.player = new Player(17.5 * TILE_SIZE, 22.5 * TILE_SIZE);
       this.doll = new BrokenDoll(17 * TILE_SIZE, 11 * TILE_SIZE);
       this.doll.patrolSpeed = 95;
       this.doll.chaseSpeed = 152;
@@ -189,7 +189,7 @@ class Game {
         { id: 'doll_torso', type: 'doll_part', name: 'Doll Torso', x: 14.5 * TILE_SIZE, y: 12.5 * TILE_SIZE, collected: false, color: '#d9c7b8' }
       );
     } else {
-      this.player = new Player(13.5 * TILE_SIZE, 18.2 * TILE_SIZE);
+      this.player = new Player(15.5 * TILE_SIZE, 18.5 * TILE_SIZE);
       this.doll = new BrokenDoll(14 * TILE_SIZE, 8.5 * TILE_SIZE);
       this.items = createWorldItems();
     }
