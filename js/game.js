@@ -137,7 +137,8 @@ class Game {
     }
     this.ui.hud.classList.add('hidden');
     if (this.ui.victoryHeading) {
-      this.ui.victoryHeading.textContent = `LEVEL ${this.currentLevel} COMPLETED!`;
+      this.ui.victoryHeading.textContent =
+        this.currentLevel === 2 ? 'YOU ESCAPED THE HAUNTED MANSION!' : 'LEVEL 1 COMPLETED!';
     }
     const mins = Math.floor(this.elapsedTime / 60);
     const secs = Math.floor(this.elapsedTime % 60).toString().padStart(2, '0');
