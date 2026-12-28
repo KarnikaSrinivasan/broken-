@@ -17,6 +17,8 @@ class Player {
     this.maxStamina = 100;
     this.flashlightOn = true;
     this.invulnTimer = 0;
+    this.walkCycle = 0;
+    this.isMoving = false;
     this.inventory = [];
   }
 
@@ -41,8 +43,15 @@ class Player {
     if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
 
     const moving = dx !== 0 || dy !== 0;
+    this.isMoving = moving;
     const wantsSprint = keys['ShiftLeft'] || keys['ShiftRight'];
     const isSprinting = moving && wantsSprint && this.stamina > 5;
+
+    if (moving) {
+      this.walkCycle += dt * (isSprinting ? 14 : 9);
+    } else {
+      this.walkCycle = 0;
+    }
 
     if (isSprinting) {
       this.stamina = Math.max(0, this.stamina - 28 * dt);
@@ -87,21 +96,40 @@ class Player {
       ctx.globalAlpha = 0.45;
     }
 
-    // Shoulders
-    ctx.fillStyle = '#3b4a5e';
+    const stride = this.isMoving ? Math.sin(this.walkCycle) * 5 : 0;
+    const sway = this.isMoving ? Math.cos(this.walkCycle) * 0.08 : 0;
+    ctx.rotate(sway);
+
+    // Animated feet
+    ctx.fillStyle = '#1b1d24';
+    ctx.beginPath();
+    ctx.ellipse(stride, -7, 5, 3.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(-stride, 7, 5, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Shoulders / Coat
+    ctx.fillStyle = '#4a5f78';
+    ctx.strokeStyle = '#141820';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.ellipse(0, 0, 12, 15, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
 
     // Head
-    ctx.fillStyle = '#d9bfa9';
+    ctx.fillStyle = '#e6ccb5';
     ctx.beginPath();
     ctx.arc(2, 0, 9, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
 
     // Flashlight in hand
-    ctx.fillStyle = '#555';
+    ctx.fillStyle = '#7a808c';
     ctx.fillRect(8, 6, 10, 4);
+    if (this.flashlightOn && this.battery > 0) {
+      ctx.fillStyle = '#ffe999';
+      ctx.fillRect(17, 6.5, 2, 3);
+    }
 
     ctx.restore();
   }
