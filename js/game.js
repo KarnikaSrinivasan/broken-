@@ -37,7 +37,7 @@ class Game {
     this.requiredParts = 3;
     this.unlockedLevel = parseInt(localStorage.getItem('broken_doll_unlocked_level') || '1', 10);
     this.elapsedTime = 0;
-    this.timeLeft = levelIndex === 2 ? 180 : 0;
+    this.timeLeft = 0;
     this.notesRead = 0;
     this.lastFrame = 0;
     this.nearbyTarget = null;
