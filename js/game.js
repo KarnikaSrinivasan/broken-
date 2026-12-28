@@ -5,6 +5,7 @@
 const GAME_STATES = Object.freeze({
   START: 'title',
   INSTRUCTIONS: 'instructions',
+  LEVEL_SELECT: 'level_select',
   PLAYING: 'playing',
   PAUSED: 'paused',
   NOTE: 'note',
@@ -33,6 +34,7 @@ class Game {
 
     this.state = GAME_STATES.START;
     this.currentLevel = 1;
+    this.unlockedLevel = parseInt(localStorage.getItem('broken_doll_unlocked_level') || '1', 10);
     this.elapsedTime = 0;
     this.notesRead = 0;
     this.lastFrame = 0;
@@ -56,6 +58,9 @@ class Game {
       noteBody: document.getElementById('note-body'),
       titleScreen: document.getElementById('title-screen'),
       instructionsScreen: document.getElementById('instructions-screen'),
+      levelSelectScreen: document.getElementById('level-select-screen'),
+      btnLevel2: document.getElementById('btn-level-2'),
+      level2Status: document.getElementById('level-2-status'),
       pauseScreen: document.getElementById('pause-screen'),
       gameoverScreen: document.getElementById('gameover-screen'),
       victoryScreen: document.getElementById('victory-screen'),
@@ -69,6 +74,7 @@ class Game {
   hideAllScreens() {
     this.ui.titleScreen.classList.add('hidden');
     this.ui.instructionsScreen.classList.add('hidden');
+    this.ui.levelSelectScreen.classList.add('hidden');
     this.ui.pauseScreen.classList.add('hidden');
     this.ui.gameoverScreen.classList.add('hidden');
     this.ui.victoryScreen.classList.add('hidden');
@@ -87,6 +93,17 @@ class Game {
     this.state = GAME_STATES.INSTRUCTIONS;
     this.hideAllScreens();
     this.ui.instructionsScreen.classList.remove('hidden');
+  }
+
+  showLevelSelect() {
+    this.state = GAME_STATES.LEVEL_SELECT;
+    this.hideAllScreens();
+    const isLevel2Unlocked = this.unlockedLevel >= 2;
+    this.ui.btnLevel2.disabled = !isLevel2Unlocked;
+    this.ui.btnLevel2.classList.toggle('locked', !isLevel2Unlocked);
+    this.ui.level2Status.textContent = isLevel2Unlocked ? 'UNLOCKED' : '🔒 LOCKED';
+    this.ui.level2Status.classList.toggle('unlocked', isLevel2Unlocked);
+    this.ui.levelSelectScreen.classList.remove('hidden');
   }
 
   showPauseMenu() {
@@ -109,6 +126,10 @@ class Game {
   showVictory() {
     this.state = GAME_STATES.VICTORY;
     this.sound.playVictory();
+    if (this.currentLevel === 1 && this.unlockedLevel < 2) {
+      this.unlockedLevel = 2;
+      localStorage.setItem('broken_doll_unlocked_level', '2');
+    }
     this.ui.hud.classList.add('hidden');
     const mins = Math.floor(this.elapsedTime / 60);
     const secs = Math.floor(this.elapsedTime % 60).toString().padStart(2, '0');
@@ -145,10 +166,14 @@ class Game {
     this.objective = 'Search the Dining Room (left) for the Rusty Key.';
   }
 
-  startNewGame() {
+  startNewGame(levelIndex = 1) {
     this.sound.init();
     this.sound.startAmbient();
-    this.loadLevel(1);
+    this.loadLevel(levelIndex);
+    if (levelIndex === 2 && this.doll) {
+      this.doll.chaseSpeed = 148;
+      this.doll.patrolSpeed = 88;
+    }
     this.hideAllScreens();
     this.ui.hud.classList.remove('hidden');
     this.state = GAME_STATES.PLAYING;

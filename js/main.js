@@ -22,7 +22,7 @@ window.addEventListener('DOMContentLoaded', () => {
     } else if (e.code === 'Escape') {
       if (game.state === GAME_STATES.NOTE) {
         game.closeNote();
-      } else if (game.state === GAME_STATES.INSTRUCTIONS) {
+      } else if (game.state === GAME_STATES.INSTRUCTIONS || game.state === GAME_STATES.LEVEL_SELECT) {
         game.showStartScreen();
       } else {
         game.showPauseMenu();
@@ -51,7 +51,13 @@ window.addEventListener('DOMContentLoaded', () => {
     btnAudioHud.textContent = enabled ? '🔊' : '🔇';
   };
 
-  document.getElementById('btn-start').addEventListener('click', () => game.startNewGame());
+  document.getElementById('btn-start').addEventListener('click', () => game.startNewGame(1));
+  document.getElementById('btn-level-select').addEventListener('click', () => game.showLevelSelect());
+  document.getElementById('btn-level-1').addEventListener('click', () => game.startNewGame(1));
+  document.getElementById('btn-level-2').addEventListener('click', () => {
+    if (game.unlockedLevel >= 2) game.startNewGame(2);
+  });
+  document.getElementById('btn-level-back').addEventListener('click', () => game.showStartScreen());
   document.getElementById('btn-controls').addEventListener('click', () => game.showInstructions());
   document.getElementById('btn-instructions-back').addEventListener('click', () => game.showStartScreen());
 

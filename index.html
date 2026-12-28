@@ -71,15 +71,52 @@
     </div>
 
     <!-- Title Screen -->
-    <div id="title-screen" class="overlay-screen">
+    <div id="title-screen" class="overlay-screen title-bg">
+      <div class="abandoned-house-bg" aria-hidden="true">
+        <div class="moon"></div>
+        <div class="house-silhouette">
+          <div class="roof"></div>
+          <div class="chimney"></div>
+          <div class="house-body">
+            <div class="window win-left"></div>
+            <div class="window win-right"></div>
+            <div class="house-door"></div>
+          </div>
+        </div>
+        <div class="fog-layer"></div>
+      </div>
       <div class="title-content">
         <p class="subtitle-top">BLACKWOOD MANOR, 1987</p>
         <h1 class="game-title">BROKEN <span>DOLL</span></h1>
         <p class="tagline">She remembers every step you take in the dark.</p>
         <div class="menu-buttons">
-          <button id="btn-start" class="horror-btn primary">Enter the Manor</button>
+          <button id="btn-start" class="horror-btn primary">Play Game</button>
+          <button id="btn-level-select" class="horror-btn">Level Selection</button>
           <button id="btn-controls" class="horror-btn">Instructions</button>
           <button id="btn-audio-title" class="horror-btn">Sound: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Selection Screen -->
+    <div id="level-select-screen" class="overlay-screen hidden">
+      <div class="modal-card menu-card">
+        <h2 class="screen-heading">LEVEL SELECTION</h2>
+        <p class="screen-desc">Complete Level 1 to unlock the deeper floors of Blackwood Manor.</p>
+        <div class="level-grid">
+          <button id="btn-level-1" class="level-card">
+            <span class="level-num">LEVEL 1</span>
+            <span class="level-name">Blackwood Manor</span>
+            <span class="level-status unlocked">UNLOCKED</span>
+          </button>
+          <button id="btn-level-2" class="level-card locked" disabled>
+            <span class="level-num">LEVEL 2</span>
+            <span class="level-name">The Doll's Attic</span>
+            <span id="level-2-status" class="level-status">🔒 LOCKED</span>
+          </button>
+        </div>
+        <div class="menu-buttons" style="margin-top: 22px;">
+          <button id="btn-level-back" class="horror-btn">Back</button>
         </div>
       </div>
     </div>
