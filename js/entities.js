@@ -243,29 +243,29 @@ function createWorldItems() {
     {
       id: 'doll_head',
       type: 'doll_part',
-      name: 'Porcelain Head',
+      name: 'Doll Head',
       x: 4.5 * TILE_SIZE,
       y: 15.5 * TILE_SIZE,
       collected: false,
       color: '#e8dfd5'
     },
     {
-      id: 'doll_arm',
+      id: 'doll_hand',
       type: 'doll_part',
-      name: 'Cracked Arm',
+      name: 'Doll Hand',
       x: 3.5 * TILE_SIZE,
       y: 2.5 * TILE_SIZE,
       collected: false,
       color: '#d9c7b8'
     },
     {
-      id: 'doll_heart',
+      id: 'doll_leg',
       type: 'doll_part',
-      name: 'Porcelain Heart',
+      name: 'Doll Leg',
       x: 24.5 * TILE_SIZE,
       y: 3.5 * TILE_SIZE,
       collected: false,
-      color: '#d92b38'
+      color: '#cfc0b2'
     },
     {
       id: 'bat_1',

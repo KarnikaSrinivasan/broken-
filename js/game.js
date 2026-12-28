@@ -373,7 +373,31 @@ class Game {
       ctx.save();
       ctx.translate(item.x, item.y);
       ctx.fillStyle = item.color;
-      if (item.type === 'key') {
+      if (item.id === 'doll_head') {
+        // Porcelain Doll Head with eyes and crack
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1a0a0e';
+        ctx.fillRect(-4, -2, 2, 2);
+        ctx.fillRect(2, -2, 2, 2);
+        ctx.strokeStyle = '#6e141c';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(1, -6);
+        ctx.lineTo(4, 1);
+        ctx.stroke();
+      } else if (item.id === 'doll_hand') {
+        // Porcelain Doll Hand with fingers
+        ctx.fillRect(-4, -2, 8, 8);
+        ctx.fillRect(-4, -7, 2, 5);
+        ctx.fillRect(-1, -8, 2, 6);
+        ctx.fillRect(2, -7, 2, 5);
+      } else if (item.id === 'doll_leg') {
+        // Porcelain Doll Leg
+        ctx.fillRect(-3, -8, 6, 12);
+        ctx.fillRect(-3, 2, 9, 5);
+      } else if (item.type === 'key') {
         ctx.beginPath();
         ctx.arc(0, 0, 6, 0, Math.PI * 2);
         ctx.fill();
