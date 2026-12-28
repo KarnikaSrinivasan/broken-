@@ -201,10 +201,11 @@ class Game {
       }
     }
 
-    // Player vs Interactable Items (automatic collection)
+    // Player vs Interactable Items (physical boundary overlap)
     for (const item of this.items) {
       if (item.collected) continue;
-      if (Math.hypot(item.x - this.player.x, item.y - this.player.y) < 32) {
+      const itemRadius = 8;
+      if (Math.hypot(item.x - this.player.x, item.y - this.player.y) <= this.player.radius + itemRadius) {
         this.collectItem(item);
       }
     }
@@ -258,53 +259,6 @@ class Game {
   // ==========================================
   // GAMEPLAY & INTERACTION
   // ==========================================
-  handleInteract() {
-    if (this.state === GAME_STATES.NOTE) {
-      this.closeNote();
-      return;
-    }
-    if (this.state !== GAME_STATES.PLAYING || !this.nearbyTarget) return;
-
-    const target = this.nearbyTarget;
-    if (target.kind === 'item') {
-      const item = target.ref;
-      if (item.type === 'key') {
-        item.collected = true;
-        this.player.addItem(item);
-        this.sound.playPickup();
-        this.updateObjectiveAfterKey(item.id);
-      } else if (item.type === 'battery') {
-        item.collected = true;
-        this.player.battery = Math.min(this.player.maxBattery, this.player.battery + 45);
-        this.sound.playPickup();
-      } else if (item.type === 'note') {
-        if (!item.collected) {
-          item.collected = true;
-          this.notesRead++;
-        }
-        this.sound.playPickup();
-        this.openNote(item.title, item.body);
-      }
-    } else if (target.kind === 'door') {
-      const door = target.ref;
-      if (this.player.hasItem(door.requiredKey)) {
-        door.unlocked = true;
-        this.sound.playUnlock();
-        if (door.isExit) {
-          this.showVictory();
-        } else if (door.id === 'study_door') {
-          this.objective = 'Find the Silver Key inside the Study.';
-        } else if (door.id === 'nursery_door') {
-          this.objective = 'Find the Brass Exit Key inside the Nursery.';
-        }
-      } else {
-        this.sound.playLocked();
-        this.openNote('Locked Door', `${door.label}. Keep searching the manor.`);
-      }
-    }
-    this.updateHUD();
-  }
-
   updateObjectiveAfterKey(keyId) {
     if (keyId === 'rusty_key') {
       this.objective = 'Unlock the Study (top-left) with the Rusty Key.';
