@@ -1,0 +1,73 @@
+/**
+ * Entry point & Input/UI wiring for BROKEN DOLL.
+ */
+window.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('gameCanvas');
+  const sound = new SoundEngine();
+  const game = new Game(canvas, sound);
+
+  // Keyboard listeners
+  window.addEventListener('keydown', e => {
+    game.keys[e.code] = true;
+
+    if (e.code === 'KeyF' && game.state === 'playing' && game.player) {
+      if (game.player.battery > 0) {
+        game.player.flashlightOn = !game.player.flashlightOn;
+        sound.playFlashlightClick();
+      }
+    } else if (e.code === 'KeyE') {
+      game.handleInteract();
+    } else if (e.code === 'Space' && game.state === 'note') {
+      game.closeNote();
+    } else if (e.code === 'Escape') {
+      if (game.state === 'note') {
+        game.closeNote();
+      } else {
+        game.togglePause();
+      }
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    game.keys[e.code] = false;
+  });
+
+  // Mouse aim
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    game.mouse.x = (e.clientX - rect.left) * scaleX;
+    game.mouse.y = (e.clientY - rect.top) * scaleY;
+  });
+
+  // UI Buttons
+  const btnAudioTitle = document.getElementById('btn-audio-title');
+  const btnAudioHud = document.getElementById('btn-audio-hud');
+  const syncAudioButtons = enabled => {
+    btnAudioTitle.textContent = `Sound: ${enabled ? 'ON' : 'OFF'}`;
+    btnAudioHud.textContent = enabled ? '🔊' : '🔇';
+  };
+
+  document.getElementById('btn-start').addEventListener('click', () => game.startNewGame());
+  document.getElementById('btn-controls').addEventListener('click', () => {
+    document.getElementById('controls-panel').classList.toggle('hidden');
+  });
+  btnAudioTitle.addEventListener('click', () => syncAudioButtons(sound.toggle()));
+  btnAudioHud.addEventListener('click', () => syncAudioButtons(sound.toggle()));
+
+  document.getElementById('btn-pause').addEventListener('click', () => game.togglePause());
+  document.getElementById('btn-resume').addEventListener('click', () => game.togglePause());
+  document.getElementById('btn-restart-pause').addEventListener('click', () => game.startNewGame());
+  document.getElementById('btn-quit').addEventListener('click', () => game.showMainMenu());
+
+  document.getElementById('btn-retry').addEventListener('click', () => game.startNewGame());
+  document.getElementById('btn-gameover-menu').addEventListener('click', () => game.showMainMenu());
+
+  document.getElementById('btn-play-again').addEventListener('click', () => game.startNewGame());
+  document.getElementById('btn-victory-menu').addEventListener('click', () => game.showMainMenu());
+  document.getElementById('btn-close-note').addEventListener('click', () => game.closeNote());
+
+  // Start render loop
+  requestAnimationFrame(t => game.loop(t));
+});

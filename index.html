@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BROKEN DOLL — 2D Horror Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Main Gameplay Canvas -->
+    <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+    <!-- Atmospheric Vignette & Scanline Overlay -->
+    <div class="crt-overlay" aria-hidden="true"></div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-left">
+        <div class="stat-group">
+          <span class="stat-label">LIFE</span>
+          <div class="bar-track">
+            <div id="health-bar" class="bar-fill health-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="stat-group">
+          <span class="stat-label">FLASHLIGHT</span>
+          <div class="bar-track">
+            <div id="battery-bar" class="bar-fill battery-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="stat-group">
+          <span class="stat-label">STAMINA</span>
+          <div class="bar-track">
+            <div id="stamina-bar" class="bar-fill stamina-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div id="objective-text" class="objective-banner">Objective: Search the mansion for a way out.</div>
+      </div>
+
+      <div class="hud-top-right">
+        <button id="btn-audio-hud" class="icon-btn" title="Toggle Audio">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (Esc)">⏸</button>
+      </div>
+
+      <div class="hud-bottom-left">
+        <div class="inventory-title">INVENTORY</div>
+        <div id="inventory-slots" class="inventory-slots">
+          <div class="inv-slot empty">Empty</div>
+        </div>
+      </div>
+
+      <div id="interact-prompt" class="interact-prompt hidden">
+        Press <span class="key-badge">E</span> to interact
+      </div>
+    </div>
+
+    <!-- Dialogue / Lore Note Modal -->
+    <div id="note-modal" class="modal hidden">
+      <div class="modal-card note-card">
+        <div id="note-title" class="note-title">Torn Page</div>
+        <p id="note-body" class="note-body"></p>
+        <button id="btn-close-note" class="horror-btn small">Close [E / Space]</button>
+      </div>
+    </div>
+
+    <!-- Title Screen -->
+    <div id="title-screen" class="overlay-screen">
+      <div class="title-content">
+        <p class="subtitle-top">BLACKWOOD MANOR, 1987</p>
+        <h1 class="game-title">BROKEN <span>DOLL</span></h1>
+        <p class="tagline">She remembers every step you take in the dark.</p>
+        <div class="menu-buttons">
+          <button id="btn-start" class="horror-btn primary">Enter the Manor</button>
+          <button id="btn-controls" class="horror-btn">Controls</button>
+          <button id="btn-audio-title" class="horror-btn">Sound: ON</button>
+        </div>
+        <div id="controls-panel" class="controls-panel hidden">
+          <div class="controls-grid">
+            <div><span class="key-badge">W A S D</span> / <span class="key-badge">Arrows</span></div><div>Move</div>
+            <div><span class="key-badge">Mouse</span></div><div>Aim Flashlight</div>
+            <div><span class="key-badge">F</span></div><div>Toggle Flashlight</div>
+            <div><span class="key-badge">Shift</span></div><div>Sprint</div>
+            <div><span class="key-badge">E</span></div><div>Interact / Read Notes</div>
+            <div><span class="key-badge">Esc</span></div><div>Pause</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="pause-screen" class="overlay-screen hidden">
+      <div class="modal-card menu-card">
+        <h2 class="screen-heading">PAUSED</h2>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="horror-btn primary">Resume</button>
+          <button id="btn-restart-pause" class="horror-btn">Restart</button>
+          <button id="btn-quit" class="horror-btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="overlay-screen hidden">
+      <div class="modal-card menu-card">
+        <h2 class="screen-heading blood-text">YOU WERE FOUND</h2>
+        <p class="screen-desc">The porcelain fingers closed around your throat. Another doll for her collection.</p>
+        <div class="menu-buttons">
+          <button id="btn-retry" class="horror-btn primary">Try Again</button>
+          <button id="btn-gameover-menu" class="horror-btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victory-screen" class="overlay-screen hidden">
+      <div class="modal-card menu-card">
+        <h2 class="screen-heading gold-text">ESCAPED</h2>
+        <p class="screen-desc">You burst through the heavy oak doors into the cold night air, leaving the Broken Doll behind.</p>
+        <div id="victory-stats" class="victory-stats"></div>
+        <div class="menu-buttons">
+          <button id="btn-play-again" class="horror-btn primary">Play Again</button>
+          <button id="btn-victory-menu" class="horror-btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

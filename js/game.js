@@ -1,0 +1,376 @@
+/**
+ * Core Game Loop, Lighting, Camera, and State Management for BROKEN DOLL.
+ */
+class Game {
+  constructor(canvas, sound) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.sound = sound;
+
+    this.lightCanvas = document.createElement('canvas');
+    this.lightCanvas.width = canvas.width;
+    this.lightCanvas.height = canvas.height;
+    this.lightCtx = this.lightCanvas.getContext('2d');
+
+    this.map = new GameMap();
+    this.player = null;
+    this.doll = null;
+    this.items = [];
+    this.keys = {};
+    this.mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+    this.camera = { x: 0, y: 0 };
+
+    this.state = 'title'; // 'title' | 'playing' | 'paused' | 'note' | 'gameover' | 'victory'
+    this.elapsedTime = 0;
+    this.notesRead = 0;
+    this.lastFrame = 0;
+    this.nearbyTarget = null;
+    this.objective = 'Search the Dining Room for the Rusty Key.';
+
+    this.bindUI();
+  }
+
+  bindUI() {
+    this.ui = {
+      hud: document.getElementById('hud'),
+      healthBar: document.getElementById('health-bar'),
+      batteryBar: document.getElementById('battery-bar'),
+      staminaBar: document.getElementById('stamina-bar'),
+      objectiveText: document.getElementById('objective-text'),
+      inventorySlots: document.getElementById('inventory-slots'),
+      interactPrompt: document.getElementById('interact-prompt'),
+      noteModal: document.getElementById('note-modal'),
+      noteTitle: document.getElementById('note-title'),
+      noteBody: document.getElementById('note-body'),
+      titleScreen: document.getElementById('title-screen'),
+      pauseScreen: document.getElementById('pause-screen'),
+      gameoverScreen: document.getElementById('gameover-screen'),
+      victoryScreen: document.getElementById('victory-screen'),
+      victoryStats: document.getElementById('victory-stats')
+    };
+  }
+
+  startNewGame() {
+    this.sound.init();
+    this.sound.startAmbient();
+
+    this.map.reset();
+    this.player = new Player(13.5 * TILE_SIZE, 18.2 * TILE_SIZE);
+    this.doll = new BrokenDoll(14 * TILE_SIZE, 8.5 * TILE_SIZE);
+    this.items = createWorldItems();
+    this.elapsedTime = 0;
+    this.notesRead = 0;
+    this.objective = 'Search the Dining Room (left) for the Rusty Key.';
+
+    this.hideAllScreens();
+    this.ui.hud.classList.remove('hidden');
+    this.state = 'playing';
+    this.updateHUD();
+  }
+
+  hideAllScreens() {
+    this.ui.titleScreen.classList.add('hidden');
+    this.ui.pauseScreen.classList.add('hidden');
+    this.ui.gameoverScreen.classList.add('hidden');
+    this.ui.victoryScreen.classList.add('hidden');
+    this.ui.noteModal.classList.add('hidden');
+  }
+
+  togglePause() {
+    if (this.state === 'playing') {
+      this.state = 'paused';
+      this.ui.pauseScreen.classList.remove('hidden');
+    } else if (this.state === 'paused') {
+      this.state = 'playing';
+      this.ui.pauseScreen.classList.add('hidden');
+    }
+  }
+
+  showMainMenu() {
+    this.state = 'title';
+    this.sound.stopAmbient();
+    this.hideAllScreens();
+    this.ui.hud.classList.add('hidden');
+    this.ui.titleScreen.classList.remove('hidden');
+  }
+
+  openNote(title, body) {
+    this.state = 'note';
+    this.ui.noteTitle.textContent = title;
+    this.ui.noteBody.textContent = body;
+    this.ui.noteModal.classList.remove('hidden');
+  }
+
+  closeNote() {
+    if (this.state === 'note') {
+      this.ui.noteModal.classList.add('hidden');
+      this.state = 'playing';
+    }
+  }
+
+  handleInteract() {
+    if (this.state === 'note') {
+      this.closeNote();
+      return;
+    }
+    if (this.state !== 'playing' || !this.nearbyTarget) return;
+
+    const target = this.nearbyTarget;
+    if (target.kind === 'item') {
+      const item = target.ref;
+      if (item.type === 'key') {
+        item.collected = true;
+        this.player.addItem(item);
+        this.sound.playPickup();
+        this.updateObjectiveAfterKey(item.id);
+      } else if (item.type === 'battery') {
+        item.collected = true;
+        this.player.battery = Math.min(this.player.maxBattery, this.player.battery + 45);
+        this.sound.playPickup();
+      } else if (item.type === 'note') {
+        if (!item.collected) {
+          item.collected = true;
+          this.notesRead++;
+        }
+        this.sound.playPickup();
+        this.openNote(item.title, item.body);
+      }
+    } else if (target.kind === 'door') {
+      const door = target.ref;
+      if (this.player.hasItem(door.requiredKey)) {
+        door.unlocked = true;
+        this.sound.playUnlock();
+        if (door.isExit) {
+          this.triggerVictory();
+        } else if (door.id === 'study_door') {
+          this.objective = 'Find the Silver Key inside the Study.';
+        } else if (door.id === 'nursery_door') {
+          this.objective = 'Find the Brass Exit Key inside the Nursery.';
+        }
+      } else {
+        this.sound.playLocked();
+        this.openNote('Locked Door', `${door.label}. Keep searching the manor.`);
+      }
+    }
+    this.updateHUD();
+  }
+
+  updateObjectiveAfterKey(keyId) {
+    if (keyId === 'rusty_key') {
+      this.objective = 'Unlock the Study (top-left) with the Rusty Key.';
+    } else if (keyId === 'silver_key') {
+      this.objective = 'Unlock the Nursery (top-right) with the Silver Key.';
+    } else if (keyId === 'exit_key') {
+      this.objective = 'Run to the Front Exit at the bottom of the Entrance Hall!';
+    }
+  }
+
+  triggerGameOver() {
+    this.state = 'gameover';
+    this.sound.playJumpscare();
+    this.ui.hud.classList.add('hidden');
+    this.ui.gameoverScreen.classList.remove('hidden');
+  }
+
+  triggerVictory() {
+    this.state = 'victory';
+    this.sound.playVictory();
+    this.ui.hud.classList.add('hidden');
+    const mins = Math.floor(this.elapsedTime / 60);
+    const secs = Math.floor(this.elapsedTime % 60).toString().padStart(2, '0');
+    this.ui.victoryStats.innerHTML = `Time Survived: ${mins}:${secs}<br>Notes Discovered: ${this.notesRead} / 3`;
+    this.ui.victoryScreen.classList.remove('hidden');
+  }
+
+  update(dt, time) {
+    if (this.state !== 'playing') return;
+
+    this.elapsedTime += dt;
+
+    // Aim player toward mouse in world space
+    const worldMouseX = this.mouse.x + this.camera.x;
+    const worldMouseY = this.mouse.y + this.camera.y;
+    this.player.angle = Math.atan2(worldMouseY - this.player.y, worldMouseX - this.player.x);
+
+    this.player.update(dt, this.keys, this.map, this.sound);
+    const dollDist = this.doll.update(dt, this.player, this.map);
+
+    // Heartbeat when Doll is close
+    if (dollDist < 280) {
+      this.sound.playHeartbeat(Math.min(1, dollDist / 280));
+    }
+
+    // Collision with Broken Doll
+    if (dollDist < this.player.radius + this.doll.radius + 2 && this.player.invulnTimer <= 0) {
+      this.player.health = Math.max(0, this.player.health - 34);
+      this.player.invulnTimer = 1.4;
+      this.sound.playHurt();
+      if (this.player.health <= 0) {
+        this.triggerGameOver();
+        return;
+      }
+    }
+
+    // Camera follow
+    this.camera.x = Math.max(0, Math.min(this.map.width - this.canvas.width, this.player.x - this.canvas.width / 2));
+    this.camera.y = Math.max(0, Math.min(this.map.height - this.canvas.height, this.player.y - this.canvas.height / 2));
+
+    // Find nearby interactable
+    this.nearbyTarget = null;
+    for (const item of this.items) {
+      if (item.collected && item.type !== 'note') continue;
+      if (Math.hypot(item.x - this.player.x, item.y - this.player.y) < 38) {
+        this.nearbyTarget = { kind: 'item', ref: item };
+        break;
+      }
+    }
+
+    if (!this.nearbyTarget) {
+      for (const door of this.map.doors) {
+        if (door.unlocked) continue;
+        const dx = (door.col + 0.5) * TILE_SIZE - this.player.x;
+        const dy = (door.row + 0.5) * TILE_SIZE - this.player.y;
+        if (Math.hypot(dx, dy) < 48) {
+          this.nearbyTarget = { kind: 'door', ref: door };
+          break;
+        }
+      }
+    }
+
+    this.updateHUD();
+  }
+
+  updateHUD() {
+    if (!this.player) return;
+    this.ui.healthBar.style.width = `${(this.player.health / this.player.maxHealth) * 100}%`;
+    this.ui.batteryBar.style.width = `${(this.player.battery / this.player.maxBattery) * 100}%`;
+    this.ui.staminaBar.style.width = `${(this.player.stamina / this.player.maxStamina) * 100}%`;
+    this.ui.objectiveText.textContent = `Objective: ${this.objective}`;
+
+    if (this.player.inventory.length === 0) {
+      this.ui.inventorySlots.innerHTML = '<div class="inv-slot empty">Empty</div>';
+    } else {
+      this.ui.inventorySlots.innerHTML = this.player.inventory
+        .map(item => `<div class="inv-slot">${item.name}</div>`)
+        .join('');
+    }
+
+    if (this.nearbyTarget) {
+      this.ui.interactPrompt.classList.remove('hidden');
+    } else {
+      this.ui.interactPrompt.classList.add('hidden');
+    }
+  }
+
+  render(time) {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    if (!this.player) return;
+
+    ctx.save();
+    ctx.translate(-this.camera.x, -this.camera.y);
+
+    this.map.render(ctx, time);
+
+    // Render world items
+    for (const item of this.items) {
+      if (item.collected && item.type !== 'note') continue;
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.fillStyle = item.color;
+      if (item.type === 'key') {
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(4, -2, 8, 4);
+      } else if (item.type === 'battery') {
+        ctx.fillRect(-5, -7, 10, 14);
+        ctx.fillStyle = '#333';
+        ctx.fillRect(-3, -9, 6, 2);
+      } else {
+        // Note
+        ctx.fillRect(-6, -8, 12, 16);
+        ctx.strokeStyle = '#5c4d3c';
+        ctx.strokeRect(-6, -8, 12, 16);
+      }
+      ctx.restore();
+    }
+
+    this.doll.render(ctx);
+    this.player.render(ctx);
+
+    ctx.restore();
+
+    // Darkness & Flashlight Layer
+    this.renderLighting(time);
+  }
+
+  renderLighting(time) {
+    const lctx = this.lightCtx;
+    const w = this.lightCanvas.width;
+    const h = this.lightCanvas.height;
+
+    lctx.globalCompositeOperation = 'source-over';
+    lctx.clearRect(0, 0, w, h);
+    lctx.fillStyle = 'rgba(4, 3, 8, 0.95)';
+    lctx.fillRect(0, 0, w, h);
+
+    lctx.globalCompositeOperation = 'destination-out';
+
+    const px = this.player.x - this.camera.x;
+    const py = this.player.y - this.camera.y;
+
+    // Subtle personal aura
+    const aura = lctx.createRadialGradient(px, py, 8, px, py, 68);
+    aura.addColorStop(0, 'rgba(0,0,0,0.85)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    lctx.fillStyle = aura;
+    lctx.beginPath();
+    lctx.arc(px, py, 68, 0, Math.PI * 2);
+    lctx.fill();
+
+    // Flashlight cone
+    if (this.player.flashlightOn && this.player.battery > 0) {
+      const coneLen = 290;
+      const spread = 0.44;
+      const grad = lctx.createRadialGradient(px, py, 10, px, py, coneLen);
+      grad.addColorStop(0, 'rgba(0,0,0,0.98)');
+      grad.addColorStop(0.65, 'rgba(0,0,0,0.75)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+      lctx.fillStyle = grad;
+      lctx.beginPath();
+      lctx.moveTo(px, py);
+      lctx.arc(px, py, coneLen, this.player.angle - spread, this.player.angle + spread);
+      lctx.closePath();
+      lctx.fill();
+    }
+
+    // Candle glows
+    for (const candle of this.map.candles) {
+      const cx = candle.x - this.camera.x;
+      const cy = candle.y - this.camera.y;
+      const r = 75 + Math.sin(time * 0.01 + candle.x) * 6;
+      const cGrad = lctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+      cGrad.addColorStop(0, 'rgba(0,0,0,0.75)');
+      cGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      lctx.fillStyle = cGrad;
+      lctx.beginPath();
+      lctx.arc(cx, cy, r, 0, Math.PI * 2);
+      lctx.fill();
+    }
+
+    this.ctx.drawImage(this.lightCanvas, 0, 0);
+  }
+
+  loop(timestamp) {
+    const dt = Math.min(0.05, (timestamp - this.lastFrame) / 1000 || 0);
+    this.lastFrame = timestamp;
+
+    this.update(dt, timestamp);
+    this.render(timestamp);
+
+    requestAnimationFrame(t => this.loop(t));
+  }
+}
