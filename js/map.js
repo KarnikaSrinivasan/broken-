@@ -81,6 +81,17 @@ class GameMap {
       { x: 13.5 * TILE_SIZE, y: 2.5 * TILE_SIZE },
       { x: 22.5 * TILE_SIZE, y: 6.5 * TILE_SIZE }
     ];
+
+    this.decorations = [
+      { type: 'blood', x: 14.5 * TILE_SIZE, y: 9.5 * TILE_SIZE, r: 14 },
+      { type: 'blood', x: 4.5 * TILE_SIZE, y: 14.5 * TILE_SIZE, r: 11 },
+      { type: 'debris', x: 8.5 * TILE_SIZE, y: 6.5 * TILE_SIZE },
+      { type: 'debris', x: 20.5 * TILE_SIZE, y: 10.5 * TILE_SIZE },
+      { type: 'cobweb', x: 1 * TILE_SIZE, y: 1 * TILE_SIZE },
+      { type: 'cobweb', x: 26 * TILE_SIZE, y: 1 * TILE_SIZE },
+      { type: 'wardrobe', x: 1.5 * TILE_SIZE, y: 11 * TILE_SIZE },
+      { type: 'wardrobe', x: 25.5 * TILE_SIZE, y: 14 * TILE_SIZE }
+    ];
   }
 
   getTile(col, row) {
@@ -160,6 +171,40 @@ class GameMap {
             ctx.fill();
           }
         }
+      }
+    }
+
+    // Environmental decorations (bloodstains, broken debris, cobwebs, hiding wardrobes)
+    for (const dec of this.decorations) {
+      if (dec.type === 'blood') {
+        ctx.fillStyle = 'rgba(110, 12, 18, 0.55)';
+        ctx.beginPath();
+        ctx.arc(dec.x, dec.y, dec.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (dec.type === 'debris') {
+        ctx.strokeStyle = 'rgba(170, 185, 195, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(dec.x - 8, dec.y - 4);
+        ctx.lineTo(dec.x + 6, dec.y + 5);
+        ctx.moveTo(dec.x + 4, dec.y - 7);
+        ctx.lineTo(dec.x - 5, dec.y + 6);
+        ctx.stroke();
+      } else if (dec.type === 'cobweb') {
+        ctx.strokeStyle = 'rgba(220, 220, 230, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(dec.x, dec.y);
+        ctx.lineTo(dec.x + 22, dec.y + 10);
+        ctx.moveTo(dec.x, dec.y);
+        ctx.lineTo(dec.x + 10, dec.y + 22);
+        ctx.stroke();
+      } else if (dec.type === 'wardrobe') {
+        ctx.fillStyle = '#241712';
+        ctx.fillRect(dec.x - 14, dec.y - 18, 28, 36);
+        ctx.strokeStyle = '#4a3026';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(dec.x - 14, dec.y - 18, 28, 36);
       }
     }
 
