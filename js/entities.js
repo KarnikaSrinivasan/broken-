@@ -241,31 +241,31 @@ class BrokenDoll {
 function createWorldItems() {
   return [
     {
-      id: 'rusty_key',
-      type: 'key',
-      name: 'Rusty Key',
+      id: 'doll_head',
+      type: 'doll_part',
+      name: 'Porcelain Head',
       x: 4.5 * TILE_SIZE,
       y: 15.5 * TILE_SIZE,
       collected: false,
-      color: '#c47b47'
+      color: '#e8dfd5'
     },
     {
-      id: 'silver_key',
-      type: 'key',
-      name: 'Silver Key',
+      id: 'doll_arm',
+      type: 'doll_part',
+      name: 'Cracked Arm',
       x: 3.5 * TILE_SIZE,
       y: 2.5 * TILE_SIZE,
       collected: false,
-      color: '#cfd8dc'
+      color: '#d9c7b8'
     },
     {
-      id: 'exit_key',
-      type: 'key',
-      name: 'Brass Exit Key',
+      id: 'doll_heart',
+      type: 'doll_part',
+      name: 'Porcelain Heart',
       x: 24.5 * TILE_SIZE,
       y: 3.5 * TILE_SIZE,
       collected: false,
-      color: '#e6c15c'
+      color: '#d92b38'
     },
     {
       id: 'bat_1',

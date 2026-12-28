@@ -162,7 +162,7 @@ class Game {
     this.elapsedTime = 0;
     this.notesRead = 0;
     this.nearbyTarget = null;
-    this.objective = 'Search the Dining Room (left) for the Rusty Key.';
+    this.objective = 'Find the 3 missing doll parts (0/3) to escape.';
   }
 
   startNewGame(levelIndex = 1) {
@@ -209,32 +209,40 @@ class Game {
       }
     }
 
-    // Player vs Locked Doors (automatic unlock when holding required key)
+    // Player vs Locked Doors (automatic unlock)
     for (const door of this.map.doors) {
       if (door.unlocked) continue;
       const dx = (door.col + 0.5) * TILE_SIZE - this.player.x;
       const dy = (door.row + 0.5) * TILE_SIZE - this.player.y;
-      if (Math.hypot(dx, dy) < 42 && this.player.hasItem(door.requiredKey)) {
-        door.unlocked = true;
-        this.sound.playUnlock();
+      const dist = Math.hypot(dx, dy);
+      if (dist < 42) {
         if (door.isExit) {
-          this.showVictory();
-          return;
-        } else if (door.id === 'study_door') {
-          this.objective = 'Find the Silver Key inside the Study.';
-        } else if (door.id === 'nursery_door') {
-          this.objective = 'Find the Brass Exit Key inside the Nursery.';
+          if (this.player.inventory.length >= 3) {
+            door.unlocked = true;
+            this.sound.playUnlock();
+            this.showVictory();
+            return;
+          }
+        } else {
+          // Interior doors open automatically for beginner-friendly Level 1 navigation
+          door.unlocked = true;
+          this.sound.playUnlock();
         }
       }
     }
   }
 
   collectItem(item) {
-    if (item.type === 'key') {
+    if (item.type === 'doll_part' || item.type === 'key') {
       item.collected = true;
       this.player.addItem(item);
       this.sound.playPickup();
-      this.updateObjectiveAfterKey(item.id);
+      const count = this.player.inventory.length;
+      if (count >= 3) {
+        this.objective = 'All 3 doll parts found! Escape through the Front Exit!';
+      } else {
+        this.objective = `Find the 3 missing doll parts (${count}/3) to escape.`;
+      }
     } else if (item.type === 'battery') {
       item.collected = true;
       this.player.battery = Math.min(this.player.maxBattery, this.player.battery + 45);
