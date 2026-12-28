@@ -29,7 +29,7 @@ const RAW_MAP = [
   "#..T.......#...............#",
   "#..........#.......TT......#",
   "#####..#####################",
-  "#...........#..............#",
+  "#..........................#",
   "#############E##############"
 ];
 
@@ -195,7 +195,21 @@ class GameMap {
 
     for (let r = top; r <= bottom; r++) {
       for (let c = left; c <= right; c++) {
-        if (this.isSolidTile(c, r)) return true;
+        if (!this.isSolidTile(c, r)) continue;
+        const tile = this.getTile(c, r);
+        const pad = tile === 'T' ? 6 : 0;
+        const rx = c * TILE_SIZE + pad;
+        const ry = r * TILE_SIZE + pad;
+        const rw = TILE_SIZE - pad * 2;
+        const rh = TILE_SIZE - pad * 2;
+
+        const closestX = Math.max(rx, Math.min(x, rx + rw));
+        const closestY = Math.max(ry, Math.min(y, ry + rh));
+        const dx = x - closestX;
+        const dy = y - closestY;
+        if (dx * dx + dy * dy < radius * radius) {
+          return true;
+        }
       }
     }
     return false;
