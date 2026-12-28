@@ -51,6 +51,7 @@ class Game {
       batteryBar: document.getElementById('battery-bar'),
       staminaBar: document.getElementById('stamina-bar'),
       objectiveText: document.getElementById('objective-text'),
+      collectionToast: document.getElementById('collection-toast'),
       inventorySlots: document.getElementById('inventory-slots'),
       noteModal: document.getElementById('note-modal'),
       noteTitle: document.getElementById('note-title'),
@@ -233,11 +234,25 @@ class Game {
     }
   }
 
+  showNotification(message) {
+    if (!this.ui.collectionToast) return;
+    this.ui.collectionToast.textContent = message;
+    this.ui.collectionToast.classList.remove('hidden');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.ui.collectionToast.classList.add('hidden');
+    }, 2500);
+  }
+
   collectItem(item) {
+    if (item.collected) return;
+    if ((item.type === 'doll_part' || item.type === 'key') && this.player.hasItem(item.id)) return;
+
     if (item.type === 'doll_part' || item.type === 'key') {
       item.collected = true;
       this.player.addItem(item);
       this.sound.playPickup();
+      this.showNotification(`${item.name.toUpperCase()} COLLECTED`);
       const count = this.player.inventory.length;
       if (count >= 3) {
         this.objective = 'All 3 doll parts found! Escape through the Front Exit!';
