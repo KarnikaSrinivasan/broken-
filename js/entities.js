@@ -203,9 +203,17 @@ class BrokenDoll {
   render(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    // Eerie head twitch
+    // Eerie head twitch & gliding step animation
     const twitch = Math.sin(this.twitchTimer * 18) * 0.08;
+    const step = Math.sin(this.twitchTimer * (this.state === 'chase' ? 12 : 6)) * 4;
     ctx.rotate(this.angle + twitch);
+
+    // Animated feet peeking beneath dress
+    ctx.fillStyle = '#12080c';
+    ctx.beginPath();
+    ctx.ellipse(step, -6, 4.5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(-step, 6, 4.5, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     // Tattered dress
     ctx.fillStyle = '#2d1420';
