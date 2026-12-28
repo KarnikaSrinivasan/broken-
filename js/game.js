@@ -323,9 +323,12 @@ class Game {
     this.checkCollisions();
     if (this.state !== GAME_STATES.PLAYING) return;
 
-    // Camera follow
-    this.camera.x = Math.max(0, Math.min(this.map.width - this.canvas.width, this.player.x - this.canvas.width / 2));
-    this.camera.y = Math.max(0, Math.min(this.map.height - this.canvas.height, this.player.y - this.canvas.height / 2));
+    // Smooth camera follow
+    const targetCamX = Math.max(0, Math.min(this.map.width - this.canvas.width, this.player.x - this.canvas.width / 2));
+    const targetCamY = Math.max(0, Math.min(this.map.height - this.canvas.height, this.player.y - this.canvas.height / 2));
+    const smooth = 1 - Math.exp(-10 * dt);
+    this.camera.x += (targetCamX - this.camera.x) * smooth;
+    this.camera.y += (targetCamY - this.camera.y) * smooth;
 
     this.updateHUD();
   }
@@ -436,6 +439,21 @@ class Game {
       lctx.fillStyle = cGrad;
       lctx.beginPath();
       lctx.arc(cx, cy, r, 0, Math.PI * 2);
+      lctx.fill();
+    }
+
+    // Subtle glint on uncollected important items so they remain discoverable
+    for (const item of this.items) {
+      if (item.collected) continue;
+      const ix = item.x - this.camera.x;
+      const iy = item.y - this.camera.y;
+      const ir = 26 + Math.sin(time * 0.005 + item.x) * 4;
+      const iGrad = lctx.createRadialGradient(ix, iy, 2, ix, iy, ir);
+      iGrad.addColorStop(0, 'rgba(0,0,0,0.45)');
+      iGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      lctx.fillStyle = iGrad;
+      lctx.beginPath();
+      lctx.arc(ix, iy, ir, 0, Math.PI * 2);
       lctx.fill();
     }
 
