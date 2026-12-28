@@ -65,6 +65,7 @@ class Game {
       pauseScreen: document.getElementById('pause-screen'),
       gameoverScreen: document.getElementById('gameover-screen'),
       victoryScreen: document.getElementById('victory-screen'),
+      victoryHeading: document.getElementById('victory-heading'),
       victoryStats: document.getElementById('victory-stats')
     };
   }
@@ -132,6 +133,9 @@ class Game {
       localStorage.setItem('broken_doll_unlocked_level', '2');
     }
     this.ui.hud.classList.add('hidden');
+    if (this.ui.victoryHeading) {
+      this.ui.victoryHeading.textContent = `LEVEL ${this.currentLevel} COMPLETED!`;
+    }
     const mins = Math.floor(this.elapsedTime / 60);
     const secs = Math.floor(this.elapsedTime % 60).toString().padStart(2, '0');
     this.ui.victoryStats.innerHTML = `Time Survived: ${mins}:${secs}<br>Notes Discovered: ${this.notesRead} / 3`;
@@ -225,6 +229,14 @@ class Game {
             this.sound.playUnlock();
             this.showVictory();
             return;
+          } else {
+            const now = performance.now();
+            if (!this.lastLockedMsg || now - this.lastLockedMsg > 2000) {
+              this.lastLockedMsg = now;
+              const remaining = 3 - this.player.inventory.length;
+              this.sound.playLocked();
+              this.showNotification(`EXIT LOCKED! ${remaining} DOLL PART${remaining > 1 ? 'S' : ''} REMAINING`);
+            }
           }
         } else {
           // Interior doors open automatically for beginner-friendly Level 1 navigation
