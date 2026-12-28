@@ -171,6 +171,14 @@ class Game {
       this.doll = new BrokenDoll(17 * TILE_SIZE, 11 * TILE_SIZE);
       this.doll.patrolSpeed = 95;
       this.doll.chaseSpeed = 152;
+      this.doll.waypoints = [
+        { x: 17 * TILE_SIZE, y: 11 * TILE_SIZE },
+        { x: 5.5 * TILE_SIZE, y: 12.5 * TILE_SIZE },
+        { x: 13.5 * TILE_SIZE, y: 3 * TILE_SIZE },
+        { x: 27.5 * TILE_SIZE, y: 7 * TILE_SIZE },
+        { x: 27.5 * TILE_SIZE, y: 18 * TILE_SIZE },
+        { x: 17.5 * TILE_SIZE, y: 20 * TILE_SIZE }
+      ];
       this.items = createWorldItems();
       this.items[0].x = 4.5 * TILE_SIZE; this.items[0].y = 2.5 * TILE_SIZE;
       this.items[1].x = 29.5 * TILE_SIZE; this.items[1].y = 2.5 * TILE_SIZE;
