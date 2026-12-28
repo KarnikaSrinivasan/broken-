@@ -141,6 +141,10 @@ class SoundEngine {
     this.playTone(445, 0.55, 'square', 0.18, 95);
   }
 
+  playDetect() {
+    this.playTone(260, 0.22, 'sawtooth', 0.14, 520);
+  }
+
   playVictory() {
     this.playTone(392, 0.3, 'triangle', 0.15);
     setTimeout(() => this.playTone(493.88, 0.3, 'triangle', 0.15), 140);

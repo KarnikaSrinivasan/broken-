@@ -155,13 +155,16 @@ class BrokenDoll {
     this.wpIndex = 0;
   }
 
-  update(dt, player, map) {
+  update(dt, player, map, sound) {
     this.twitchTimer += dt;
     const distToPlayer = Math.hypot(player.x - this.x, player.y - this.y);
 
     // Detection radius depends on whether player's flashlight is on
     const detectRange = player.flashlightOn ? 270 : 165;
     if (distToPlayer < detectRange) {
+      if (this.state !== 'chase' && typeof sound !== 'undefined') {
+        sound.playDetect();
+      }
       this.state = 'chase';
     } else if (distToPlayer > 360) {
       this.state = 'patrol';

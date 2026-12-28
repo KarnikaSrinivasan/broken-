@@ -346,7 +346,7 @@ class Game {
 
     this.map.update(dt);
     this.player.update(dt, this.keys, this.map, this.sound);
-    this.doll.update(dt, this.player, this.map);
+    this.doll.update(dt, this.player, this.map, this.sound);
 
     this.checkCollisions();
     if (this.state !== GAME_STATES.PLAYING) return;
