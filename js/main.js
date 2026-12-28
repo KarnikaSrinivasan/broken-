@@ -71,7 +71,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-restart-pause').addEventListener('click', () => game.startNewGame());
   document.getElementById('btn-quit').addEventListener('click', () => game.showStartScreen());
 
-  document.getElementById('btn-retry').addEventListener('click', () => game.startNewGame());
+  document.getElementById('btn-retry').addEventListener('click', () => game.startNewGame(game.currentLevel));
   document.getElementById('btn-gameover-menu').addEventListener('click', () => game.showStartScreen());
 
   document.getElementById('btn-play-again').addEventListener('click', () => game.startNewGame());
